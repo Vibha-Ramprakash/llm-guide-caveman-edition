@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LLMs Explained. Caveman Edition. 🪨 — @vibha.in.progress</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #F5F0E8; --dark: #2D2320; --berry: #A8174A;
+      --warm: #E8DFD3; --mid: #7A6B62; --pink: #F2B8C6;
+      --sage: #6B8856; --cave: #C4622A;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--dark); overflow-x: hidden; }
+
+    /* ── NAV ── */
+    .nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(245,240,232,0.95); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--warm);
+      padding: 12px 24px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-brand { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 700; color: var(--dark); }
+    .nav-brand span { color: var(--berry); }
+    .nav-links { display: flex; gap: 4px; flex-wrap: wrap; }
+    .nav-link {
+      font-size: 11px; font-weight: 600; color: var(--mid);
+      padding: 4px 10px; border-radius: 999px; cursor: pointer;
+      transition: all 0.2s; border: 1px solid transparent; text-decoration: none;
+    }
+    .nav-link:hover { background: var(--warm); color: var(--dark); }
+
+    /* ── HERO ── */
+    .hero {
+      background: var(--dark); padding: 80px 24px 100px;
+      text-align: center; position: relative; overflow: hidden;
+    }
+    .hero-cave-row {
+      position: absolute; top: 20px; left: 0; right: 0;
+      font-size: 20px; letter-spacing: 20px; opacity: 0.2;
+      animation: caveFloat 6s ease-in-out infinite;
+    }
+    @keyframes caveFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    .hero-badge {
+      display: inline-block; background: var(--berry); color: white;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; padding: 6px 18px; border-radius: 999px; margin-bottom: 28px;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(40px, 9vw, 80px); font-weight: 800;
+      color: var(--cream); line-height: 1.1; margin-bottom: 20px;
+    }
+    .hero h1 em { color: #CCFF00; font-style: normal; }
+    .hero-sub { font-size: 17px; color: #9E8E85; max-width: 480px; margin: 0 auto 12px; line-height: 1.6; }
+    .hero-attr { font-size: 14px; color: var(--berry); font-weight: 600; }
+    .hero-emoji-row { margin-top: 48px; font-size: 32px; letter-spacing: 16px; opacity: 0.35; }
+    .hero-scroll-hint {
+      margin-top: 40px; font-size: 13px; color: #5A4E48;
+      animation: bounce 2s ease-in-out infinite;
+    }
+    @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+
+    /* ── SECTIONS ── */
+    .section { padding: 72px 24px; max-width: 780px; margin: 0 auto; }
+    .section-dark { background: var(--dark); padding: 72px 24px; }
+    .section-dark .inner { max-width: 780px; margin: 0 auto; }
+    .section-label {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--berry); background: #FDF0F4;
+      padding: 4px 12px; border-radius: 4px; margin-bottom: 16px;
+    }
+    .section-dark .section-label { background: rgba(168,23,74,0.18); }
+    h2.st {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(26px, 5vw, 44px); font-weight: 700;
+      line-height: 1.2; margin-bottom: 10px;
+    }
+    .section-dark h2.st { color: var(--cream); }
+    .divider { width: 48px; height: 3px; background: var(--berry); border-radius: 2px; margin: 12px 0 22px; }
+    .desc { font-size: 15px; color: var(--mid); line-height: 1.75; margin-bottom: 28px; }
+    .section-dark .desc { color: #9E8E85; }
+
+    /* ── CARDS ── */
+    .card {
+      background: white; border: 1px solid var(--warm);
+      border-radius: 14px; padding: 24px;
+      box-shadow: 0 2px 16px rgba(45,35,32,0.06);
+    }
+    .cave-card {
+      background: var(--warm); border: 2px dashed #C4AD9F;
+      border-radius: 14px; padding: 24px; text-align: center;
+    }
+    .dark-card {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(232,223,211,0.12);
+      border-radius: 14px; padding: 24px;
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      background: var(--berry); color: white; border: none;
+      padding: 11px 26px; border-radius: 8px;
+      font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s; display: inline-block;
+    }
+    .btn:hover { background: #8B1239; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-sm { padding: 8px 16px; font-size: 13px; }
+    .btn-outline {
+      background: transparent; color: var(--berry); border: 2px solid var(--berry);
+      padding: 9px 20px; border-radius: 8px;
+      font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .btn-outline:hover { background: #FDF0F4; }
+
+    /* ── FADE IN ── */
+    .fade { opacity: 0; transform: translateY(24px); transition: opacity 0.65s ease, transform 0.65s ease; }
+    .fade.in { opacity: 1; transform: translateY(0); }
+
+    /* ── CH2: OLD AI DEMO ── */
+    .word-stream {
+      display: flex; align-items: center; justify-content: center;
+      gap: 8px; flex-wrap: wrap; margin: 20px 0; min-height: 60px;
+    }
+    .word-chip {
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 8px; padding: 10px 18px;
+      font-size: 18px; font-weight: 700; color: var(--cream);
+      opacity: 0; transform: scale(0.8);
+      transition: opacity 0.35s ease, transform 0.35s ease, background 0.3s;
+    }
+    .word-chip.show { opacity: 1; transform: scale(1); }
+    .word-chip.fade-out { opacity: 0.15; background: rgba(255,0,0,0.1); text-decoration: line-through; color: #ff6b6b; }
+    .arrow-chip { color: #5A4E48; font-size: 16px; opacity: 0; transition: opacity 0.3s; }
+    .arrow-chip.show { opacity: 1; }
+    #demoStatus {
+      text-align: center; min-height: 28px; font-size: 14px;
+      color: #9E8E85; margin: 8px 0 16px; transition: color 0.3s;
+    }
+    #demoStatus.bad { color: #ff6b6b; }
+
+    /* ── CH3: ATTENTION DEMO ── */
+    .att-sentence { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 20px 0; }
+    .att-word {
+      padding: 10px 18px; border-radius: 10px; font-size: 20px; font-weight: 700;
+      cursor: pointer; transition: all 0.25s ease;
+      background: var(--warm); color: var(--dark); border: 2px solid transparent; user-select: none;
+    }
+    .att-word:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .att-word.selected { background: var(--dark); color: var(--cream); border-color: var(--dark); }
+    .att-word.hi { background: var(--berry); color: white; transform: translateY(-4px); box-shadow: 0 6px 16px rgba(168,23,74,0.3); }
+    .att-word.md { background: var(--pink); color: var(--dark); transform: translateY(-2px); }
+    .att-word.lo { opacity: 0.3; }
+    #attHint { text-align: center; font-size: 13px; color: var(--mid); min-height: 44px; line-height: 1.5; padding: 8px; }
+
+    /* ── CH4: ICE CREAM DEMO ── */
+    .ice-sentence {
+      font-size: clamp(17px, 3.5vw, 24px); font-weight: 700;
+      line-height: 2.2; text-align: center; margin: 20px 0;
+    }
+    .iw {
+      display: inline-block; padding: 3px 8px; border-radius: 6px;
+      position: relative; transition: background 0.4s;
+    }
+    .iw .pct { display: block; font-size: 12px; font-weight: 700; text-align: center; margin-top: 0; opacity: 0; transition: opacity 0.5s; }
+    .revealed .pct { opacity: 1; }
+    .iw { color: var(--cream); }
+    .iw1 { background: rgba(255,255,255,0.06); } .iw1 .pct { color: #9E8E85; }
+    .iw2 { background: rgba(204,255,0,0.18); } .iw2 .pct { color: #CCFF00; }
+    .iw3 { background: rgba(204,255,0,0.32); } .iw3 .pct { color: #CCFF00; }
+    .iw4 { background: rgba(255,255,255,0.06); } .iw4 .pct { color: #9E8E85; }
+    .iw5 { background: #CCFF00; color: #2D2320; border-radius: 10px; padding: 3px 12px; font-weight: 800; } .iw5 .pct { color: #5A6600; }
+
+    /* ── CH5: CONTEXT WINDOW ── */
+    .ctx-row { display: grid; grid-template-columns: 90px 1fr 64px; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .ctx-track { background: var(--warm); border-radius: 6px; height: 10px; overflow: hidden; }
+    .ctx-fill { height: 100%; border-radius: 6px; transition: width 0.6s cubic-bezier(0.4,0,0.2,1); }
+    .ctx-fill.c { background: var(--berry); }
+    .ctx-fill.g { background: #185FA5; }
+    .ctx-fill.o { background: #0F6E56; }
+    .meter-track { background: var(--warm); border-radius: 10px; height: 24px; overflow: hidden; position: relative; margin: 12px 0; }
+    .meter-fill {
+      height: 100%; border-radius: 10px; background: var(--berry);
+      transition: width 0.7s cubic-bezier(0.4,0,0.2,1), background 0.5s;
+      display: flex; align-items: center; justify-content: flex-end; padding-right: 10px;
+    }
+    .meter-fill.warn { background: var(--cave); }
+    .meter-fill.full { background: #8B0000; }
+    .ctx-btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 8px; }
+
+    /* ── CH6: BRAIN DEMO ── */
+    .brain-row { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+    .brain-name { font-size: 13px; font-weight: 700; color: var(--cream); min-width: 84px; }
+    .brain-track { flex: 1; background: rgba(255,255,255,0.08); border-radius: 6px; height: 10px; overflow: hidden; }
+    .brain-fill { height: 100%; border-radius: 6px; background: var(--berry); }
+    .brain-icon { font-size: 32px; transition: font-size 0.4s; line-height: 1; min-width: 48px; text-align: center; }
+    .brain-tier { font-size: 11px; color: #5A4E48; min-width: 64px; text-align: right; }
+
+    /* ── CH7: MODEL CHOOSER ── */
+    .task-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 20px 0; }
+    .task-card {
+      background: white; border: 2px solid var(--warm); border-radius: 12px;
+      padding: 16px 12px; text-align: center; cursor: pointer; transition: all 0.2s ease;
+    }
+    .task-card:hover { border-color: var(--berry); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(168,23,74,0.1); }
+    .task-card.sel { border-color: var(--berry); background: #FDF0F4; }
+    .task-emoji { font-size: 30px; margin-bottom: 8px; }
+    .task-name { font-size: 12px; font-weight: 600; color: var(--dark); line-height: 1.3; }
+    .rec-box {
+      background: var(--dark); border-radius: 14px; padding: 22px 26px;
+      margin-top: 16px; display: none; animation: fadeSlide 0.4s ease;
+    }
+    .rec-box.show { display: block; }
+    @keyframes fadeSlide { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform: translateY(0); } }
+    .rec-label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--berry); margin-bottom: 6px; }
+    .rec-model { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 700; color: var(--cream); margin-bottom: 8px; }
+    .rec-why { font-size: 14px; color: #9E8E85; line-height: 1.6; }
+
+    /* ── CH8: TABS ── */
+    .tab-bar { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 20px; border-radius: 999px; border: 2px solid var(--warm);
+      background: white; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 700;
+      cursor: pointer; transition: all 0.2s; color: var(--mid);
+    }
+    .tab-btn:hover { border-color: var(--dark); color: var(--dark); }
+    .tab-btn.active { background: var(--dark); color: white; border-color: var(--dark); }
+    .tab-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .tab-panel { animation: fadeIn 0.25s ease; }
+    .tab-panel.hidden { display: none; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .tab-header {
+      display: flex; align-items: center; gap: 16px;
+      background: white; border: 1px solid var(--warm); border-radius: 12px;
+      padding: 16px 20px; margin-bottom: 16px;
+    }
+    .tab-logo { font-size: 32px; }
+    .tab-brand { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: var(--dark); }
+    .tab-tagline { font-size: 12px; color: var(--mid); margin-top: 2px; }
+    /* ── DETAIL TABLE ── */
+    .detail-table { width: 100%; border-collapse: collapse; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 16px rgba(45,35,32,0.06); min-width: 560px; }
+    .detail-table thead { background: var(--dark); }
+    .detail-table th { padding: 12px 14px; text-align: left; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--warm); white-space: nowrap; }
+    .detail-table td { padding: 12px 14px; font-size: 13px; border-top: 1px solid var(--warm); background: white; vertical-align: middle; line-height: 1.5; }
+    .detail-table td:first-child { font-weight: 600; white-space: nowrap; }
+    .detail-table td:nth-child(3) { color: var(--mid); font-size: 12px; }
+    .detail-table td:nth-child(4) { white-space: nowrap; font-size: 12px; font-weight: 600; }
+    .detail-table tr:hover td { background: #FDFAF7; }
+    /* ── LEGACY TABLE (keep comp-table for safety) ── */
+    .comp-table { width: 100%; border-collapse: collapse; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 16px rgba(45,35,32,0.06); }
+    .comp-table thead { background: var(--dark); }
+    .comp-table th { padding: 14px 16px; text-align: left; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--warm); }
+    .comp-table td { padding: 13px 16px; font-size: 13px; border-top: 1px solid var(--warm); background: white; vertical-align: middle; }
+    .comp-table tr:hover td { background: #FDFAF7; }
+    .pill { display: inline-block; padding: 3px 10px; border-radius: 5px; font-size: 12px; font-weight: 600; }
+    .pc { background: #FDF0F4; color: var(--berry); }
+    .pg { background: #F1F4EF; color: #3B6D11; }
+    .pm { background: #E6F1FB; color: #185FA5; }
+
+    /* ── FOOTER ── */
+    .footer { background: var(--dark); padding: 60px 24px; text-align: center; }
+    .footer h3 { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--cream); margin-bottom: 10px; }
+    .footer p { color: #7A6B62; font-size: 14px; line-height: 1.7; }
+    .footer .handle { color: var(--berry); font-size: 18px; font-weight: 700; margin: 16px 0; }
+    .footer .made { font-size: 12px; color: #3D3028; margin-top: 32px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.06); }
+
+    @media (max-width: 580px) {
+      .nav-links { display: none; }
+      .brain-row { flex-wrap: wrap; }
+      .brain-icon { min-width: 36px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">LLM Guide <span>✦</span></div>
+  <div class="nav-links">
+    <a class="nav-link" href="#ch1">What</a>
+    <a class="nav-link" href="#ch2">Old AI</a>
+    <a class="nav-link" href="#ch3">Attention</a>
+    <a class="nav-link" href="#ch4">Predict</a>
+    <a class="nav-link" href="#ch5">Memory</a>
+    <a class="nav-link" href="#ch6">Brain</a>
+    <a class="nav-link" href="#ch7">Pick</a>
+    <a class="nav-link" href="#ch8">Table</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-cave-row">🗿🦴🔥🪨🦕🦴🗿🔥</div>
+  <div class="hero-badge">🦴 Comment MODEL Exclusive 🦴</div>
+  <h1>LLMs Explained.<br><em>Caveman Edition. 🪨</em></h1>
+  <p class="hero-sub">No PhD required. Tap things. Move sliders. Break stuff. The whole guide is interactive — built for humans who learn by doing, not reading.</p>
+  <p class="hero-attr">A guide by @vibha.in.progress</p>
+  <div class="hero-emoji-row">🗿 🦕 🔥 🪨</div>
+  <div class="hero-scroll-hint">↓ scroll to begin</div>
+</div>
+
+<!-- ═══ CH1: WHAT IS AN LLM ═══ -->
+<div id="ch1" class="section">
+  <div class="fade">
+    <span class="section-label">Chapter 1</span>
+    <h2 class="st">What even is an LLM?</h2>
+    <div class="divider"></div>
+    <p class="desc">LLM = Large Language Model. Fancy name. Simple idea. It's software trained on billions of sentences to predict what word comes next. That's the whole trick. Everything else is just scale.</p>
+    <div class="cave-card">
+      <div style="font-size: 52px; margin-bottom: 14px;">🗿</div>
+      <p style="font-size: 18px; font-weight: 700; color: var(--dark); margin-bottom: 10px;">"Caveman see pattern. Caveman learn."</p>
+      <p style="font-size: 14px; color: var(--mid); line-height: 1.7;">AI read 1 trillion sentences from the internet. Learned every pattern. Now knows what word probably comes next in any situation. Very big brain. Very useful caveman.</p>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 20px;">
+      <div class="card" style="text-align: center;">
+        <div style="font-size: 32px; margin-bottom: 8px;">📚</div>
+        <p style="font-size: 13px; font-weight: 700; margin-bottom: 4px;">Training Data</p>
+        <p style="font-size: 12px; color: var(--mid);">Billions of sentences from the internet. The school.</p>
+      </div>
+      <div class="card" style="text-align: center;">
+        <div style="font-size: 32px; margin-bottom: 8px;">🧠</div>
+        <p style="font-size: 13px; font-weight: 700; margin-bottom: 4px;">Parameters</p>
+        <p style="font-size: 12px; color: var(--mid);">What it learned. Billions of numbers. The graduation.</p>
+      </div>
+      <div class="card" style="text-align: center;">
+        <div style="font-size: 32px; margin-bottom: 8px;">💬</div>
+        <p style="font-size: 13px; font-weight: 700; margin-bottom: 4px;">Output</p>
+        <p style="font-size: 12px; color: var(--mid);">Predicts next word. Over and over. Everything you've asked it to do.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CH2: OLD AI WAS BAD ═══ -->
+<div id="ch2" class="section-dark">
+  <div class="inner fade">
+    <span class="section-label">Chapter 2</span>
+    <h2 class="st">Old AI had a big problem.</h2>
+    <div class="divider"></div>
+    <p class="desc">It read one word at a time. Left to right. By the time it reached the end of your sentence it had forgotten the beginning. That's why old chatbots were useless for anything complex.</p>
+    <div class="dark-card" style="text-align: center;">
+      <p style="font-size: 13px; color: #7A6B62; margin-bottom: 18px;">Watch old AI read a sentence — hit play 👇</p>
+      <div class="word-stream" id="wordStream">
+        <span class="word-chip" id="wc0">The</span>
+        <span class="arrow-chip" id="wa0">→</span>
+        <span class="word-chip" id="wc1">cat</span>
+        <span class="arrow-chip" id="wa1">→</span>
+        <span class="word-chip" id="wc2">sat</span>
+        <span class="arrow-chip" id="wa2">→</span>
+        <span class="word-chip" id="wc3">on</span>
+        <span class="arrow-chip" id="wa3">→</span>
+        <span class="word-chip" id="wc4">the</span>
+        <span class="arrow-chip" id="wa4">→</span>
+        <span class="word-chip" id="wc5">mat</span>
+      </div>
+      <p id="demoStatus">Press play to see old AI in action.</p>
+      <button class="btn" onclick="runOldAI()">▶ Play old AI</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CH3: ATTENTION / TRANSFORMER ═══ -->
+<div id="ch3" class="section">
+  <div class="fade">
+    <span class="section-label">Chapter 3</span>
+    <h2 class="st">Then came the Transformer.</h2>
+    <div class="divider"></div>
+    <p class="desc">2017. Google published a paper called "Attention Is All You Need." The idea: what if AI could see the whole sentence at once — and figure out which words matter to each other? Tap any word below to see it work.</p>
+    <div class="card" style="text-align: center;">
+      <p style="font-size: 13px; color: var(--mid); margin-bottom: 16px;">👇 Tap any word — the Transformer shows you its attention</p>
+      <div class="att-sentence">
+        <span class="att-word" onclick="showAtt(this,0)">The</span>
+        <span class="att-word" onclick="showAtt(this,1)">cat</span>
+        <span class="att-word" onclick="showAtt(this,2)">sat</span>
+        <span class="att-word" onclick="showAtt(this,3)">on</span>
+        <span class="att-word" onclick="showAtt(this,4)">the</span>
+        <span class="att-word" onclick="showAtt(this,5)">mat</span>
+      </div>
+      <p id="attHint" style="font-size:13px;color:var(--mid);min-height:44px;line-height:1.5;padding:8px;">← tap a word to see which other words it pays attention to</p>
+      <div style="display:flex; justify-content:center; gap:16px; font-size:12px; color:var(--mid); margin-top:4px;">
+        <span><span style="display:inline-block;width:10px;height:10px;background:var(--berry);border-radius:2px;margin-right:4px;"></span>High attention</span>
+        <span><span style="display:inline-block;width:10px;height:10px;background:var(--pink);border-radius:2px;margin-right:4px;"></span>Medium</span>
+        <span><span style="display:inline-block;width:10px;height:10px;background:var(--warm);border-radius:2px;margin-right:4px;opacity:0.4;"></span>Low</span>
+      </div>
+    </div>
+    <div class="cave-card" style="margin-top: 20px;">
+      <p style="font-size:22px;margin-bottom:10px;">🦕  →  🏎️</p>
+      <p style="font-size:15px;font-weight:700;margin-bottom:6px;">Transformer = engine. LLM = car.</p>
+      <p style="font-size:13px;color:var(--mid);">Claude, ChatGPT, Gemini — all of them run on a Transformer. Same engine. Different car. The engine makes everything possible.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CH4: PREDICT NEXT WORD ═══ -->
+<div id="ch4" class="section-dark">
+  <div class="inner fade">
+    <span class="section-label">Chapter 4</span>
+    <h2 class="st">LLMs predict the next word.</h2>
+    <div class="divider"></div>
+    <p class="desc">That's the whole trick. Not thinking. Not understanding. Just predicting — with incredible accuracy — what word comes next. Hit reveal to see how AI reads your sentence.</p>
+    <div class="dark-card" style="text-align:center; margin-bottom:20px;">
+      <p style="font-size:13px;color:#C8BDB8;margin-bottom:10px;">AI reads: "Cat sat on the ___?"</p>
+      <div style="background:rgba(255,255,255,0.07);border-radius:10px;padding:16px;display:inline-block;margin:8px 0;">
+        <table style="font-size:16px;font-weight:700;border-collapse:separate;border-spacing:0 8px;">
+          <tr><td style="padding:6px 20px;color:var(--cream);">Mat</td><td style="padding:6px 8px;"><div style="background:var(--berry);height:8px;border-radius:4px;width:130px;"></div></td><td style="padding:6px 12px;color:var(--berry);font-size:14px;">65%</td></tr>
+          <tr><td style="padding:6px 20px;color:var(--cream);">Hat</td><td style="padding:6px 8px;"><div style="background:rgba(168,23,74,0.35);height:8px;border-radius:4px;width:40px;"></div></td><td style="padding:6px 12px;color:#7A6B62;font-size:14px;">20%</td></tr>
+          <tr><td style="padding:6px 20px;color:var(--cream);">Rat</td><td style="padding:6px 8px;"><div style="background:rgba(168,23,74,0.2);height:8px;border-radius:4px;width:24px;"></div></td><td style="padding:6px 12px;color:#7A6B62;font-size:14px;">15%</td></tr>
+        </table>
+      </div>
+      <p style="font-size:12px;color:#C8BDB8;margin-top:10px;">Mat wins. AI says "mat". Move to next word. Repeat. × billions.</p>
+    </div>
+    <div class="dark-card">
+      <p style="font-size:13px;color:#C8BDB8;margin-bottom:12px;">👇 Tap to reveal how AI reads attention weights in a real sentence</p>
+      <div class="ice-sentence" id="iceSent">
+        <span class="iw iw1">What<span class="pct">5%</span></span> <span class="iw iw2">matters<span class="pct">25%</span></span> <span class="iw iw3">most<span class="pct">20%</span></span> <span class="iw iw4">is<span class="pct">5%</span></span> <span class="iw iw5">ice cream<span class="pct">30%</span></span>
+      </div>
+      <div style="text-align:center;margin-top:16px;">
+        <button class="btn" onclick="toggleIce(this)">🍦 Reveal attention weights</button>
+      </div>
+    </div>
+    <div class="dark-card" style="margin-top:16px;">
+      <p style="font-size:15px;font-weight:700;color:var(--cream);margin-bottom:10px;">predict next word × billions of times =</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.04);padding:10px 14px;border-radius:8px;">
+          <span style="font-size:22px;">✉️</span><span style="font-size:13px;color:var(--cream);">write your emails</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.04);padding:10px 14px;border-radius:8px;">
+          <span style="font-size:22px;">💬</span><span style="font-size:13px;color:var(--cream);">answer your questions</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.04);padding:10px 14px;border-radius:8px;">
+          <span style="font-size:22px;">📄</span><span style="font-size:13px;color:var(--cream);">summarize 100 pages</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.04);padding:10px 14px;border-radius:8px;">
+          <span style="font-size:22px;">💻</span><span style="font-size:13px;color:var(--cream);">generate code</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CH5: CONTEXT WINDOW ═══ -->
+<div id="ch5" class="section">
+  <div class="fade">
+    <span class="section-label">Chapter 5</span>
+    <h2 class="st">Context Window = Memory.</h2>
+    <div class="divider"></div>
+    <p class="desc">Every LLM has a fixed memory called a context window. More text in = more of that window used. Fill it up and it starts forgetting the beginning. Sound familiar? (Old AI problem, new form.) Use the demo below.</p>
+    <div class="card" style="margin-bottom: 20px;">
+      <p style="font-size:14px;font-weight:700;margin-bottom:16px;">Fill Claude's context window:</p>
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+        <span style="font-size:13px;font-weight:600;">Claude Sonnet 4.6 — 200K tokens</span>
+        <span style="font-size:14px;font-weight:700;color:var(--berry);" id="ctxPct">0% used</span>
+      </div>
+      <div class="meter-track"><div class="meter-fill" id="ctxMeter" style="width:0%"></div></div>
+      <p id="ctxMsg" style="font-size:13px;color:var(--mid);margin-bottom:14px;">Empty. Claude has nothing to work with yet.</p>
+      <div class="ctx-btns">
+        <button class="btn-outline btn-sm" onclick="addCtx(5,'📧 Short email')">+ Short email</button>
+        <button class="btn-outline btn-sm" onclick="addCtx(15,'📄 1-page doc')">+ 1-page doc</button>
+        <button class="btn-outline btn-sm" onclick="addCtx(40,'📚 10-page report')">+ 10-page report</button>
+        <button class="btn-outline btn-sm" onclick="addCtx(80,'📖 Full book chapter')">+ Book chapter</button>
+      </div>
+      <button onclick="resetCtx()" style="font-size:12px;color:var(--mid);background:none;border:none;cursor:pointer;text-decoration:underline;margin-top:6px;">↺ Reset</button>
+    </div>
+    <p style="font-size:14px;font-weight:700;margin-bottom:12px;">How models compare on memory:</p>
+    <div class="ctx-row">
+      <span style="font-size:13px;font-weight:600;">GPT-4o</span>
+      <div class="ctx-track"><div class="ctx-fill o" style="width:12.8%;"></div></div>
+      <span style="font-size:12px;color:var(--mid);text-align:right;">128K</span>
+    </div>
+    <div class="ctx-row">
+      <span style="font-size:13px;font-weight:600;">Claude</span>
+      <div class="ctx-track"><div class="ctx-fill c" style="width:20%;"></div></div>
+      <span style="font-size:12px;color:var(--mid);text-align:right;">200K</span>
+    </div>
+    <div class="ctx-row">
+      <span style="font-size:13px;font-weight:600;">Gemini 💪</span>
+      <div class="ctx-track"><div class="ctx-fill g" style="width:100%;"></div></div>
+      <span style="font-size:12px;color:#185FA5;text-align:right;font-weight:700;">1M</span>
+    </div>
+    <div class="cave-card" style="margin-top:20px;">
+      <p style="font-size:14px;font-weight:700;margin-bottom:4px;">🗿 Caveman rule:</p>
+      <p style="font-size:13px;color:var(--mid);">Big document? Give Claude (or Gemini) the whole thing. Don't chunk it. Don't summarise it first. More context = better output. Always.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CH6: PARAMETERS ═══ -->
+<div id="ch6" class="section-dark">
+  <div class="inner fade">
+    <span class="section-label">Chapter 6</span>
+    <h2 class="st">Parameters = Brain Size.</h2>
+    <div class="divider"></div>
+    <p class="desc">Parameters are what the model learned from training — billions of little numbers capturing word relationships. More parameters = more nuance, better reasoning, deeper intelligence. See the difference below.</p>
+    <div class="dark-card">
+      <div class="brain-row">
+        <span class="brain-name">Haiku</span>
+        <div class="brain-track"><div class="brain-fill" style="width:22%;"></div></div>
+        <div class="brain-icon">🧠</div>
+        <span class="brain-tier">smallest</span>
+      </div>
+      <div class="brain-row">
+        <span class="brain-name">Sonnet 4.6</span>
+        <div class="brain-track"><div class="brain-fill" style="width:58%;"></div></div>
+        <div class="brain-icon" style="font-size:44px;">🧠</div>
+        <span class="brain-tier">medium</span>
+      </div>
+      <div class="brain-row">
+        <span class="brain-name">Opus 4</span>
+        <div class="brain-track"><div class="brain-fill" style="width:100%;"></div></div>
+        <div class="brain-icon" style="font-size:60px;">🧠</div>
+        <span class="brain-tier">~trillions</span>
+      </div>
+      <p style="font-size:12px;color:#3D3028;margin-top:12px;text-align:center;">Note: all Claude models have the same 200K context window. The difference is intelligence depth, not memory.</p>
+    </div>
+    <div class="dark-card" style="margin-top:16px;display:flex;gap:16px;align-items:center;">
+      <div style="font-size:40px;min-width:56px;text-align:center;">🗿</div>
+      <div>
+        <p style="font-size:15px;font-weight:700;color:var(--cream);margin-bottom:4px;">More parameters = smarter, not just bigger.</p>
+        <p style="font-size:13px;color:#9E8E85;">Opus doesn't just "remember more." It tracks subtler connections between ideas. Better for complex writing, nuanced analysis, hard problems. Use Haiku for grocery runs. Save Opus for strategy.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CHEF BRIDGE ═══ -->
+<div id="chef" class="section">
+  <div class="inner fade">
+    <span class="section-label">Putting it together</span>
+    <h2 style="font-family:'Playfair Display',serif;font-size:clamp(22px,5vw,36px);font-weight:800;line-height:1.2;margin-bottom:10px;">Chef + Ingredients = Meal.</h2>
+    <div class="divider"></div>
+    <p class="desc">Parameters = the chef's skill. Context = the ingredients. Together they determine what you get. Dial both up and see which model fits.</p>
+
+    <div class="dark-card" style="background:#2D2320;border-radius:16px;padding:28px 24px;">
+      <!-- sliders -->
+      <div style="margin-bottom:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-size:13px;font-weight:700;color:#C8BDB8;">🍳 Task complexity</span>
+          <span id="complexLabel" style="font-size:12px;color:#CCFF00;font-weight:700;">Quick email</span>
+        </div>
+        <input type="range" min="1" max="3" value="1" id="complexSlider" oninput="updateChef()" style="width:100%;accent-color:#CCFF00;cursor:pointer;">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:#7A6B62;margin-top:4px;">
+          <span>Simple task</span><span>Everyday work</span><span>Deep analysis</span>
+        </div>
+      </div>
+      <div style="margin-bottom:28px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-size:13px;font-weight:700;color:#C8BDB8;">📄 Content volume</span>
+          <span id="ctxLabel" style="font-size:12px;color:#CCFF00;font-weight:700;">A few sentences</span>
+        </div>
+        <input type="range" min="1" max="3" value="1" id="ctxSlider" oninput="updateChef()" style="width:100%;accent-color:#CCFF00;cursor:pointer;">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:#7A6B62;margin-top:4px;">
+          <span>A few sentences</span><span>Pages of doc</span><span>Whole report</span>
+        </div>
+      </div>
+
+      <!-- chef visual -->
+      <div id="chefResult" style="background:rgba(255,255,255,0.05);border-radius:12px;padding:20px;text-align:center;transition:all 0.3s;">
+        <div style="display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:16px;">
+          <div style="text-align:center;">
+            <div id="chefEmoji" style="font-size:48px;transition:all 0.3s;">👨‍🍳</div>
+            <div id="chefSkill" style="font-size:11px;color:#9E8E85;margin-top:4px;font-weight:600;">Skilled chef</div>
+          </div>
+          <div style="font-size:28px;color:#7A6B62;">+</div>
+          <div style="text-align:center;">
+            <div id="ingrEmoji" style="font-size:48px;transition:all 0.3s;">🥗</div>
+            <div id="ingrLabel" style="font-size:11px;color:#9E8E85;margin-top:4px;font-weight:600;">A little context</div>
+          </div>
+          <div style="font-size:28px;color:#7A6B62;">=</div>
+          <div style="text-align:center;">
+            <div id="mealEmoji" style="font-size:48px;transition:all 0.3s;">🥙</div>
+            <div id="mealLabel" style="font-size:11px;color:#9E8E85;margin-top:4px;font-weight:600;">Quick, clean output</div>
+          </div>
+        </div>
+        <div id="chefRec" style="background:#CCFF00;color:#2D2320;border-radius:8px;padding:12px 20px;font-weight:800;font-size:15px;">Use Haiku</div>
+        <div id="chefWhy" style="font-size:12px;color:#9E8E85;margin-top:10px;line-height:1.6;">Fast, cheap, more than enough skill for simple tasks with small context.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CH7: MODEL CHOOSER ═══ -->
+<div id="ch7" class="section">
+  <div class="fade">
+    <span class="section-label">Chapter 7</span>
+    <h2 class="st">Which model should you actually use?</h2>
+    <div class="divider"></div>
+    <p class="desc">All models are good. Choose correctly = save money + get better outputs. Choose wrong = wasted tokens + slower results. Stop taking your Ferrari to the grocery store. Pick your task 👇</p>
+    <div class="task-grid">
+      <div class="task-card" onclick="pickTask(this,'quick')">
+        <div class="task-emoji">⚡</div>
+        <div class="task-name">Quick email or summary</div>
+      </div>
+      <div class="task-card" onclick="pickTask(this,'work')">
+        <div class="task-emoji">💼</div>
+        <div class="task-name">Everyday work tasks</div>
+      </div>
+      <div class="task-card" onclick="pickTask(this,'deep')">
+        <div class="task-emoji">🔬</div>
+        <div class="task-name">Deep research or analysis</div>
+      </div>
+      <div class="task-card" onclick="pickTask(this,'longdoc')">
+        <div class="task-emoji">📚</div>
+        <div class="task-name">Very long documents</div>
+      </div>
+      <div class="task-card" onclick="pickTask(this,'code')">
+        <div class="task-emoji">💻</div>
+        <div class="task-name">Coding or technical</div>
+      </div>
+      <div class="task-card" onclick="pickTask(this,'bulk')">
+        <div class="task-emoji">🔄</div>
+        <div class="task-name">Bulk automation tasks</div>
+      </div>
+    </div>
+    <div class="rec-box" id="recBox">
+      <p class="rec-label" id="recLabel">Use this</p>
+      <p class="rec-model" id="recModel">—</p>
+      <p class="rec-why" id="recWhy">—</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CH8: TABBED TABLE ═══ -->
+<div id="ch8" class="section" style="padding-top:0;">
+  <div class="fade">
+    <span class="section-label">Chapter 8</span>
+    <h2 class="st">The full cheat sheet.</h2>
+    <div class="divider"></div>
+    <p class="desc">Pick your AI. See exactly which model to use for which task. Screenshot it. 🎯</p>
+
+    <!-- Tab bar -->
+    <div class="tab-bar">
+      <button class="tab-btn tab-claude active" onclick="switchTab('claude',this)">
+        <span class="tab-dot" style="background:#A8174A;"></span> Claude
+      </button>
+      <button class="tab-btn tab-gpt" onclick="switchTab('gpt',this)">
+        <span class="tab-dot" style="background:#10A37F;"></span> ChatGPT
+      </button>
+      <button class="tab-btn tab-gemini" onclick="switchTab('gemini',this)">
+        <span class="tab-dot" style="background:#4285F4;"></span> Gemini
+      </button>
+    </div>
+
+    <!-- CLAUDE TABLE -->
+    <div class="tab-panel" id="tab-claude">
+      <div class="tab-header" style="border-left:4px solid #A8174A;">
+        <div class="tab-logo">🤖</div>
+        <div>
+          <div class="tab-brand">Claude by Anthropic</div>
+          <div class="tab-tagline">Best for nuanced writing, long docs, safety-conscious work</div>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="detail-table">
+          <thead><tr><th>Task</th><th>Model</th><th>Why</th><th>Cost hint</th></tr></thead>
+          <tbody>
+            <tr><td>✉️ Quick email / summary</td><td><span class="pill pc">Haiku</span></td><td>Handles simple instructions fast. No need for big brain.</td><td>💚 Cheapest</td></tr>
+            <tr><td>📝 Drafting + editing</td><td><span class="pill pc">Sonnet 4.6</span></td><td>Strong writing instincts, follows tone well, fast.</td><td>💛 Mid</td></tr>
+            <tr><td>📊 Everyday work tasks</td><td><span class="pill pc">Sonnet 4.6</span></td><td>The workhorse. Reliable across most tasks.</td><td>💛 Mid</td></tr>
+            <tr><td>🔬 Deep research / analysis</td><td><span class="pill pc">Opus 4</span></td><td>Tracks complex reasoning across long chains of thought.</td><td>🔴 Premium</td></tr>
+            <tr><td>📚 Very long documents (150K+)</td><td><span class="pill pc">Sonnet / Opus</span></td><td>200K context window. Paste the whole thing.</td><td>💛–🔴</td></tr>
+            <tr><td>💻 Coding</td><td><span class="pill pc">Sonnet 4.6</span></td><td>Excellent at code generation, debugging, explanations.</td><td>💛 Mid</td></tr>
+            <tr><td>🔄 Bulk / automation</td><td><span class="pill pc">Haiku</span></td><td>Fast, cheap, reliable for repetitive structured tasks.</td><td>💚 Cheapest</td></tr>
+            <tr><td>🎭 Creative writing / fiction</td><td><span class="pill pc">Opus 4</span></td><td>Most nuanced voice, best at narrative complexity.</td><td>🔴 Premium</td></tr>
+            <tr><td>📋 Summarising meetings / notes</td><td><span class="pill pc">Haiku</span></td><td>Simple structure, fast output. Haiku nails it.</td><td>💚 Cheapest</td></tr>
+            <tr><td>🌐 Multilingual content</td><td><span class="pill pc">Sonnet 4.6</span></td><td>Strong cross-language performance.</td><td>💛 Mid</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CHATGPT TABLE -->
+    <div class="tab-panel hidden" id="tab-gpt">
+      <div class="tab-header" style="border-left:4px solid #10A37F;">
+        <div class="tab-logo">🟢</div>
+        <div>
+          <div class="tab-brand">ChatGPT by OpenAI</div>
+          <div class="tab-tagline">Best for browsing, plugins, image generation, reasoning models</div>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="detail-table">
+          <thead><tr><th>Task</th><th>Model</th><th>Why</th><th>Cost hint</th></tr></thead>
+          <tbody>
+            <tr><td>✉️ Quick email / summary</td><td><span class="pill pg">GPT-4o mini</span></td><td>Lightweight and fast for everyday prompts.</td><td>💚 Cheapest</td></tr>
+            <tr><td>📝 Drafting + editing</td><td><span class="pill pg">GPT-4o</span></td><td>Solid all-rounder for writing tasks.</td><td>💛 Mid</td></tr>
+            <tr><td>📊 Everyday work tasks</td><td><span class="pill pg">GPT-4o</span></td><td>The most widely used model for a reason.</td><td>💛 Mid</td></tr>
+            <tr><td>🔬 Deep reasoning / logic</td><td><span class="pill pg">o1 / o3</span></td><td>Dedicated reasoning model. Thinks step by step before answering.</td><td>🔴 Premium</td></tr>
+            <tr><td>📚 Long documents</td><td><span class="pill pg">GPT-4o (128K)</span></td><td>128K context — good but smaller than Claude/Gemini.</td><td>💛 Mid</td></tr>
+            <tr><td>💻 Coding</td><td><span class="pill pg">GPT-4o</span></td><td>Strong coder, great at explaining and debugging.</td><td>💛 Mid</td></tr>
+            <tr><td>🔄 Bulk / automation</td><td><span class="pill pg">GPT-4o mini</span></td><td>Cheap, fast, reliable for structured repetitive tasks.</td><td>💚 Cheapest</td></tr>
+            <tr><td>🖼️ Image generation</td><td><span class="pill pg">DALL·E 3 (GPT-4o)</span></td><td>Native image gen built in. Best integrated experience.</td><td>💛 Mid</td></tr>
+            <tr><td>🌐 Web browsing</td><td><span class="pill pg">GPT-4o</span></td><td>Has live web search built in (ChatGPT Plus).</td><td>💛 Mid</td></tr>
+            <tr><td>🗣️ Voice / conversation</td><td><span class="pill pg">GPT-4o Voice</span></td><td>Most mature voice mode with emotional range.</td><td>💛 Mid</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- GEMINI TABLE -->
+    <div class="tab-panel hidden" id="tab-gemini">
+      <div class="tab-header" style="border-left:4px solid #4285F4;">
+        <div class="tab-logo">💎</div>
+        <div>
+          <div class="tab-brand">Gemini by Google</div>
+          <div class="tab-tagline">Best for massive context windows, Google Workspace, multimodal</div>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="detail-table">
+          <thead><tr><th>Task</th><th>Model</th><th>Why</th><th>Cost hint</th></tr></thead>
+          <tbody>
+            <tr><td>✉️ Quick email / summary</td><td><span class="pill pm">Flash</span></td><td>Fastest, cheapest Gemini model for simple tasks.</td><td>💚 Cheapest</td></tr>
+            <tr><td>📝 Drafting + editing</td><td><span class="pill pm">Pro</span></td><td>Solid writing quality, good Google Docs integration.</td><td>💛 Mid</td></tr>
+            <tr><td>📊 Everyday work tasks</td><td><span class="pill pm">Pro</span></td><td>Well integrated with Gmail, Docs, Sheets natively.</td><td>💛 Mid</td></tr>
+            <tr><td>🔬 Deep analysis</td><td><span class="pill pm">Ultra</span></td><td>Gemini's most powerful reasoning model.</td><td>🔴 Premium</td></tr>
+            <tr><td>📚 Massive documents (1M tokens)</td><td><span class="pill pm">1.5 Pro 💪</span></td><td>1 MILLION token context. Nothing else comes close for huge docs.</td><td>💛 Mid</td></tr>
+            <tr><td>💻 Coding</td><td><span class="pill pm">Pro</span></td><td>Good at code, especially in Google Cloud / Colab context.</td><td>💛 Mid</td></tr>
+            <tr><td>🔄 Bulk / automation</td><td><span class="pill pm">Flash</span></td><td>Extremely fast and cheap. Ideal for pipelines.</td><td>💚 Cheapest</td></tr>
+            <tr><td>🎬 Video understanding</td><td><span class="pill pm">1.5 Pro</span></td><td>Can process entire YouTube videos. No other model does this natively.</td><td>💛 Mid</td></tr>
+            <tr><td>🖼️ Multimodal (image+text)</td><td><span class="pill pm">Pro</span></td><td>Strong image + text combo, especially for analysis.</td><td>💛 Mid</td></tr>
+            <tr><td>🌐 Google Workspace</td><td><span class="pill pm">Pro (Workspace)</span></td><td>Built into Docs, Sheets, Gmail. Best native integration.</td><td>💛 Mid</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="cave-card" style="margin-top: 24px;">
+      <p style="font-size:14px;font-weight:700;color:var(--dark);margin-bottom:6px;">🪨 The caveman rule of model selection:</p>
+      <p style="font-size:13px;color:var(--mid);line-height:1.7;">Smallest model that does the job = right answer. Save the big brains for hard problems. Save money. Get speed. Use that efficiency to do more.</p>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div style="font-size:48px;margin-bottom:20px;">🗿</div>
+  <h3>You made it, human.</h3>
+  <p>You now understand LLMs better than most people who use them daily.<br>No PhD. Just curiosity and a guide that respects your intelligence.</p>
+  <p class="handle">@vibha.in.progress</p>
+  <p>Follow for more AI explained simply — for non-technical people building with AI.</p>
+  <div style="margin-top:20px;">
+    <a href="https://instagram.com/vibha.in.progress" style="background:var(--berry);color:white;padding:12px 28px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:700;">Follow on Instagram →</a>
+  </div>
+  <p class="made">Made with 🦴 and a lot of caveman energy · parameters = relative estimates · context windows = verified</p>
+</div>
+
+<script>
+  // ── SCROLL FADE ──
+  const obs = new IntersectionObserver(entries => entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('in'); }), { threshold: 0.12 });
+  document.querySelectorAll('.fade').forEach(el => obs.observe(el));
+
+  // ── OLD AI DEMO ──
+  let running = false;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  async function runOldAI() {
+    if(running) return; running = true;
+    const wc = [0,1,2,3,4,5], ac = [0,1,2,3,4];
+    const stat = document.getElementById('demoStatus');
+    wc.forEach(i => { const el = document.getElementById('wc'+i); el.className='word-chip'; });
+    ac.forEach(i => { const el = document.getElementById('wa'+i); el.className='arrow-chip'; });
+    stat.textContent = 'Reading word by word...'; stat.className = '';
+    await sleep(400);
+    for(let i=0; i<6; i++){
+      document.getElementById('wc'+i).classList.add('show');
+      if(i<5) document.getElementById('wa'+i).classList.add('show');
+      if(i>=2) {
+        document.getElementById('wc'+(i-2)).classList.add('fade-out');
+        stat.textContent = '⚠️ Forgetting earlier words...'; stat.className='bad';
+      }
+      await sleep(650);
+    }
+    stat.textContent = '❌ Reached "mat" — already forgot "The cat". That\'s why old AI was useless for complex tasks.';
+    stat.className = 'bad';
+    running = false;
+  }
+
+  // ── ATTENTION DEMO ──
+  const attData = [
+    { txt: '"The" signals a noun is coming — low information by itself', hi:[], md:[1,4], lo:[2,3,5] },
+    { txt: '"cat" is the subject — connected to sat + mat most strongly', hi:[2,5], md:[0,4], lo:[3] },
+    { txt: '"sat" is the action — links the cat to its location on the mat', hi:[1,4,5], md:[], lo:[0,3] },
+    { txt: '"on" is a preposition — it connects action to location', hi:[2,4,5], md:[1], lo:[0] },
+    { txt: 'Second "the" signals another noun — mat is about to appear', hi:[5], md:[1,2], lo:[0,3] },
+    { txt: '"mat" — highest attention goes to cat (who) and sat (action)', hi:[1,2], md:[3,4], lo:[0] }
+  ];
+  function showAtt(el, idx) {
+    document.querySelectorAll('.att-word').forEach((w,i) => {
+      w.className='att-word';
+      if(i===idx){ w.classList.add('selected'); return; }
+      const d=attData[idx];
+      if(d.hi.includes(i)) w.classList.add('hi');
+      else if(d.md.includes(i)) w.classList.add('md');
+      else w.classList.add('lo');
+    });
+    document.getElementById('attHint').textContent = attData[idx].txt;
+  }
+
+  // ── ICE CREAM DEMO ──
+  let iceOn = false;
+  function toggleIce(btn) {
+    iceOn = !iceOn;
+    document.getElementById('iceSent').className = 'ice-sentence' + (iceOn ? ' revealed' : '');
+    btn.textContent = iceOn ? '↺ Hide weights' : '🍦 Reveal attention weights';
+  }
+
+  // ── CONTEXT WINDOW DEMO ──
+  let ctxVal = 0;
+  const ctxMsgs = [
+    'Empty. Claude has nothing to work with yet.',
+    '✅ Plenty of space. Claude is fresh and focused.',
+    '✅ Still good. Lots of room to work with.',
+    '⚠️ Getting full. Claude still has this context — but getting tight.',
+    '🔴 Almost full! Claude starts compressing earlier content.',
+    '❌ Over limit! Claude forgets the beginning. The old AI problem, in a new form.'
+  ];
+  function addCtx(amt) {
+    ctxVal = Math.min(105, ctxVal + amt);
+    const pct = Math.min(100, ctxVal);
+    const m = document.getElementById('ctxMeter');
+    m.style.width = pct+'%';
+    m.className = 'meter-fill' + (pct>80?' full':pct>60?' warn':'');
+    document.getElementById('ctxPct').textContent = pct+'% used';
+    document.getElementById('ctxMsg').textContent = ctxMsgs[Math.min(Math.floor(pct/20), ctxMsgs.length-1)];
+  }
+  function resetCtx() {
+    ctxVal=0;
+    document.getElementById('ctxMeter').style.width='0%';
+    document.getElementById('ctxMeter').className='meter-fill';
+    document.getElementById('ctxPct').textContent='0% used';
+    document.getElementById('ctxMsg').textContent=ctxMsgs[0];
+  }
+
+  // ── MODEL CHOOSER ──
+  const recs = {
+    quick:  { label:'Claude / GPT / Gemini', model:'Mini models only', why:'Haiku, GPT-4o mini, or Flash. Fastest + cheapest. Don\'t take the Ferrari to the grocery store. 🏎️' },
+    work:   { label:'Best all-rounder', model:'Claude Sonnet 4.6', why:'The sweet spot — smart enough for most work, fast enough to not waste your time, affordable enough to use all day.' },
+    deep:   { label:'Biggest brain needed', model:'Claude Opus 4', why:'Most parameters = deepest reasoning. Complex analysis, nuanced writing, hard problems. Worth the cost here.' },
+    longdoc:{ label:'Context window king', model:'Gemini 1.5 Pro', why:'1 million token context window. Paste an entire book, database, or research corpus. No other model comes close. 💪' },
+    code:   { label:'Best for code', model:'Claude Sonnet 4.6', why:'Consistently strong at code generation, debugging, and technical reasoning. The sweet spot for coding tasks.' },
+    bulk:   { label:'Scale + cost efficiency', model:'Smallest model that works', why:'For automation at scale, use the cheapest model that gets the job done. Token costs add up fast with bulk tasks.' }
+  };
+  function pickTask(el, type) {
+    document.querySelectorAll('.task-card').forEach(c => c.classList.remove('sel'));
+    el.classList.add('sel');
+    const r = recs[type];
+    document.getElementById('recLabel').textContent = r.label;
+    document.getElementById('recModel').textContent = r.model;
+    document.getElementById('recWhy').textContent = r.why;
+    const box = document.getElementById('recBox');
+    box.classList.add('show');
+    setTimeout(() => box.scrollIntoView({ behavior:'smooth', block:'nearest' }), 100);
+  }
+
+  // ── CHEF BRIDGE ──
+  const complexLabels = ['Quick email', 'Everyday work', 'Deep analysis'];
+  const ctxLabels = ['A few sentences', 'Pages of a doc', 'Whole report / book'];
+  const chefData = {
+    '1-1': { chef:'👨‍🍳', skill:'Basic kitchen skill', ingr:'🥗', ingrL:'A pinch of context', meal:'🥙', mealL:'Quick, clean output', rec:'Use Haiku', why:'Fast, cheap, nails simple tasks. Don\'t overthink it.', color:'#CCFF00', textColor:'#2D2320' },
+    '1-2': { chef:'👨‍🍳', skill:'Basic kitchen skill', ingr:'🍲', ingrL:'A bowl of context', meal:'🍜', mealL:'Solid response', rec:'Use Haiku', why:'Haiku handles everyday volume fine. Save the big brain for harder work.', color:'#CCFF00', textColor:'#2D2320' },
+    '1-3': { chef:'👨‍🍳', skill:'Basic kitchen skill', ingr:'🪣', ingrL:'Huge pile of context', meal:'🫤', mealL:'Might miss nuance', rec:'Upgrade to Sonnet', why:'Simple task + big doc = Sonnet. Haiku might skim; you need more kitchen space.', color:'#A8174A', textColor:'#fff' },
+    '2-1': { chef:'👩‍🍳', skill:'Trained chef', ingr:'🥗', ingrL:'A pinch of context', meal:'🍝', mealL:'Thoughtful output', rec:'Use Sonnet', why:'Everyday complexity needs real skill. Sonnet is the everyday workhorse.', color:'#A8174A', textColor:'#fff' },
+    '2-2': { chef:'👩‍🍳', skill:'Trained chef', ingr:'🍲', ingrL:'A bowl of context', meal:'🍛', mealL:'Rich, nuanced output', rec:'Use Sonnet', why:'The sweet spot. Sonnet + a full document = the combo you\'ll use 80% of the time.', color:'#A8174A', textColor:'#fff' },
+    '2-3': { chef:'👩‍🍳', skill:'Trained chef', ingr:'🪣', ingrL:'Huge pile of context', meal:'🍱', mealL:'Detailed, structured', rec:'Use Sonnet', why:'Sonnet handles 200K context with ease. Long docs, no problem.', color:'#A8174A', textColor:'#fff' },
+    '3-1': { chef:'👨‍🍳✨', skill:'Michelin-star chef', ingr:'🥗', ingrL:'A pinch of context', meal:'🥩', mealL:'Overkill — but perfect', rec:'Haiku works here, but Opus if you want perfection', why:'Using Opus for a quick email is using a Ferrari for groceries. Valid. Expensive.', color:'#7A6B62', textColor:'#fff' },
+    '3-2': { chef:'👨‍🍳✨', skill:'Michelin-star chef', ingr:'🍲', ingrL:'A bowl of context', meal:'🥗🍝', mealL:'Nuanced, layered output', rec:'Use Opus', why:'Complex reasoning + solid context = Opus territory. Worth the cost.', color:'#2D2320', textColor:'#CCFF00' },
+    '3-3': { chef:'👨‍🍳✨', skill:'Michelin-star chef', ingr:'🪣', ingrL:'Whole feast of context', meal:'🏆', mealL:'Best possible output', rec:'Use Opus', why:'Hard problem + massive context. Give it the best chef and all the ingredients.', color:'#2D2320', textColor:'#CCFF00' },
+  };
+
+  function updateChef() {
+    const c = document.getElementById('complexSlider').value;
+    const x = document.getElementById('ctxSlider').value;
+    document.getElementById('complexLabel').textContent = complexLabels[c-1];
+    document.getElementById('ctxLabel').textContent = ctxLabels[x-1];
+    const d = chefData[`${c}-${x}`];
+    document.getElementById('chefEmoji').textContent = d.chef;
+    document.getElementById('chefSkill').textContent = d.skill;
+    document.getElementById('ingrEmoji').textContent = d.ingr;
+    document.getElementById('ingrLabel').textContent = d.ingrL;
+    document.getElementById('mealEmoji').textContent = d.meal;
+    document.getElementById('mealLabel').textContent = d.mealL;
+    const rec = document.getElementById('chefRec');
+    rec.textContent = d.rec;
+    rec.style.background = d.color;
+    rec.style.color = d.textColor;
+    document.getElementById('chefWhy').textContent = d.why;
+  }
+  updateChef();
+
+  // ── TAB SWITCHER ──
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.remove('hidden');
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>
